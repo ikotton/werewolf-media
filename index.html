@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Werewolf Media</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Cormorant:ital,wght@1,400;1,500;1,600&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --ink:#0B0D12;
+    --ink-2:#10131B;
+    --ink-3:#151926;
+    --bone:#EDEBE4;
+    --bone-dim:#A7A9B4;
+    --muted:#787D8F;
+    --line:rgba(237,235,228,.11);
+    --line-strong:rgba(237,235,228,.22);
+    --gold:#E8B44A;
+    --gold-deep:#C4922E;
+    --moon:#C9D4E8;
+    --max:1240px;
+    --pad:clamp(20px,4vw,56px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--bone);
+    font-family:'Archivo',ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+    font-weight:400;
+    font-stretch:100%;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--gold);color:var(--ink)}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
+  img,video{max-width:100%;display:block}
+
+  /* ---------- utility type ---------- */
+  .mono{font-family:'Spline Sans Mono',ui-monospace,'SF Mono',Menlo,monospace}
+  .eyebrow{
+    font-family:'Spline Sans Mono',ui-monospace,monospace;
+    font-size:12px;font-weight:500;
+    letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold);
+    display:flex;align-items:center;gap:14px;
+  }
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--gold);opacity:.8}
+  .display{
+    font-stretch:112%;font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:-.01em;line-height:.95;
+    text-wrap:balance;
+  }
+  .serif-it{
+    font-family:'Cormorant',Georgia,serif;
+    font-style:italic;font-weight:500;
+    text-transform:none;
+    letter-spacing:0;
+    color:var(--gold);
+    font-size:1.08em;
+  }
+
+  /* ---------- grain ---------- */
+  .grain{
+    position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 7s steps(10) infinite;
+  }
+  @keyframes grain{
+    0%,100%{transform:translate(0,0)}10%{transform:translate(-3%,-2%)}20%{transform:translate(2%,3%)}
+    30%{transform:translate(-2%,1%)}40%{transform:translate(3%,-1%)}50%{transform:translate(-1%,3%)}
+    60%{transform:translate(3%,2%)}70%{transform:translate(-3%,-3%)}80%{transform:translate(1%,1%)}90%{transform:translate(-2%,2%)}
+  }
+
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px var(--pad);
+    transition:background .4s ease,border-color .4s ease,padding .4s ease;
+    border-bottom:1px solid transparent;
+  }
+  nav.scrolled{
+    background:rgba(11,13,18,.82);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom-color:var(--line);
+    padding-top:12px;padding-bottom:12px;
+  }
+  .wordmark{
+    display:flex;align-items:center;gap:12px;
+    font-stretch:112%;font-weight:800;text-transform:uppercase;
+    letter-spacing:.08em;font-size:15px;
+  }
+  .wordmark .moon-dot{
+    width:14px;height:14px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #F5D488, var(--gold) 55%, var(--gold-deep));
+    box-shadow:0 0 14px rgba(232,180,74,.55);
+    flex:none;
+  }
+  .nav-links{display:flex;gap:34px;align-items:center}
+  .nav-links a{
+    font-family:'Spline Sans Mono',monospace;font-size:12px;font-weight:500;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim);
+    transition:color .25s;
+  }
+  .nav-links a:hover{color:var(--bone)}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'Spline Sans Mono',monospace;font-size:12px;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;
+    padding:14px 26px;border-radius:2px;
+    border:1px solid var(--gold);color:var(--gold);
+    background:transparent;cursor:pointer;
+    transition:background .25s,color .25s,box-shadow .25s,transform .25s;
+  }
+  .btn:hover{background:var(--gold);color:var(--ink);box-shadow:0 0 34px rgba(232,180,74,.35)}
+  .btn.solid{background:var(--gold);color:var(--ink)}
+  .btn.solid:hover{background:#F2C566;box-shadow:0 0 44px rgba(232,180,74,.5);transform:translateY(-1px)}
+  .btn.ghost{border-color:var(--line-strong);color:var(--bone)}
+  .btn.ghost:hover{border-color:var(--bone);background:rgba(237,235,228,.06);color:var(--bone);box-shadow:none}
+  nav .btn{padding:11px 20px}
+  @media(max-width:860px){.nav-links a{display:none}}
+
+  /* ---------- hero ---------- */
+  header{position:relative;height:100svh;min-height:640px;overflow:hidden}
+  .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.92) contrast(1.04)}
+  .hero-shade{
+    position:absolute;inset:0;
+    background:
+      linear-gradient(180deg, rgba(11,13,18,.55) 0%, rgba(11,13,18,.12) 34%, rgba(11,13,18,.32) 62%, rgba(11,13,18,.94) 100%),
+      radial-gradient(120% 70% at 50% 108%, rgba(11,13,18,.9), transparent 60%);
+  }
+  .hero-inner{
+    position:relative;z-index:2;height:100%;
+    max-width:var(--max);margin:0 auto;padding:0 var(--pad);
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding-bottom:clamp(48px,7vh,84px);
+  }
+  .hero-inner .eyebrow{margin-bottom:22px}
+  h1.display{
+    font-size:clamp(46px,8.6vw,124px);
+    max-width:14ch;
+  }
+  h1 .serif-it{font-size:.92em;margin-left:.04em}
+  .hero-sub{
+    margin-top:26px;max-width:56ch;
+    color:var(--bone-dim);font-size:clamp(15px,1.35vw,18px);line-height:1.7;
+  }
+  .hero-sub strong{color:var(--bone);font-weight:600}
+  .hero-ctas{display:flex;gap:16px;margin-top:36px;flex-wrap:wrap}
+  .slate{
+    position:absolute;z-index:3;right:var(--pad);bottom:clamp(48px,7vh,84px);
+    font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.14em;
+    color:rgba(237,235,228,.66);text-transform:uppercase;text-align:right;line-height:2;
+    display:flex;flex-direction:column;align-items:flex-end;gap:2px;
+  }
+  .rec{display:inline-flex;align-items:center;gap:8px}
+  .rec i{width:8px;height:8px;border-radius:50%;background:#E4483C;animation:blink 1.4s steps(1) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  @media(max-width:960px){.slate{display:none}}
+  .scroll-cue{
+    position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);
+    width:1px;height:52px;overflow:hidden;background:rgba(237,235,228,.18);
+  }
+  .scroll-cue::after{
+    content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;
+    background:var(--gold);animation:cue 2.2s cubic-bezier(.6,.05,.3,.95) infinite;
+  }
+  @keyframes cue{0%{top:-40%}70%,100%{top:110%}}
+
+  /* ---------- ticker ---------- */
+  .ticker{
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    background:var(--ink-2);overflow:hidden;white-space:nowrap;
+    padding:20px 0;position:relative;
+  }
+  .ticker-track{display:inline-flex;gap:0;animation:marquee 36s linear infinite}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+  .ticker span{
+    font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:500;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--bone-dim);
+    padding:0 34px;display:inline-flex;align-items:center;gap:34px;
+  }
+  .ticker span::after{content:"✦";color:var(--gold);font-size:10px}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  section{padding:clamp(90px,12vh,150px) var(--pad);position:relative}
+  .wrap{max-width:var(--max);margin:0 auto}
+  .sec-head{display:flex;flex-direction:column;gap:26px;margin-bottom:clamp(44px,6vh,72px)}
+  h2.display{font-size:clamp(34px,5vw,68px)}
+  .lede{color:var(--bone-dim);font-size:clamp(15px,1.3vw,18px);line-height:1.75;max-width:62ch}
+  .lede strong{color:var(--bone);font-weight:600}
+
+  /* ---------- shift ---------- */
+  #shift{background:var(--ink)}
+  .shift-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(40px,6vw,90px);align-items:start}
+  .shift-statement{
+    font-stretch:106%;font-weight:700;font-size:clamp(26px,3.2vw,44px);
+    line-height:1.18;letter-spacing:-.01em;text-wrap:balance;
+  }
+  .shift-statement em{font-family:'Cormorant',serif;font-style:italic;font-weight:500;color:var(--gold);font-size:1.06em}
+  .shift-copy{display:flex;flex-direction:column;gap:20px;color:var(--bone-dim);font-size:16px;line-height:1.8}
+  .shift-copy p strong{color:var(--bone);font-weight:600}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:clamp(56px,8vh,88px)}
+  .rule{background:var(--ink-2);padding:34px 30px;display:flex;flex-direction:column;gap:14px;transition:background .3s}
+  .rule:hover{background:var(--ink-3)}
+  .rule .k{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .rule h3{font-stretch:108%;font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.01em;line-height:1.2}
+  .rule p{color:var(--muted);font-size:14.5px;line-height:1.7}
+  @media(max-width:900px){.shift-grid{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
+
+  /* ---------- services ---------- */
+  #services{background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .svc-list{border-top:1px solid var(--line)}
+  .svc{
+    display:grid;grid-template-columns:78px 1fr 1.2fr 28px;gap:clamp(18px,3vw,48px);
+    align-items:center;padding:34px 8px;border-bottom:1px solid var(--line);
+    transition:background .3s,padding .3s;position:relative;
+  }
+  .svc:hover{background:rgba(232,180,74,.045);padding-left:20px}
+  .svc::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold);
+    transform:scaleY(0);transform-origin:top;transition:transform .35s ease;
+  }
+  .svc:hover::before{transform:scaleY(1)}
+  .svc .idx{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.15em}
+  .svc h3{font-stretch:110%;font-weight:800;text-transform:uppercase;font-size:clamp(18px,2vw,26px);letter-spacing:.01em;line-height:1.1}
+  .svc p{color:var(--muted);font-size:14.5px;line-height:1.7;max-width:52ch}
+  .svc .arr{color:var(--gold);opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .3s;font-size:18px}
+  .svc:hover .arr{opacity:1;transform:none}
+  @media(max-width:820px){.svc{grid-template-columns:1fr;gap:10px;padding:28px 4px}.svc .idx{color:var(--gold)}.svc .arr{display:none}}
+
+  /* ---------- hunt / moon phases ---------- */
+  #hunt{background:var(--ink);overflow:hidden}
+  .phases{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .phase{background:var(--ink-2);padding:38px 26px 42px;display:flex;flex-direction:column;gap:18px;position:relative;transition:background .3s}
+  .phase:hover{background:var(--ink-3)}
+  .phase svg{width:64px;height:64px;flex:none}
+  .phase .p-num{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+  .phase h3{font-stretch:108%;font-weight:800;text-transform:uppercase;font-size:17px;letter-spacing:.02em;line-height:1.15}
+  .phase h3 small{display:block;font-family:'Spline Sans Mono',monospace;font-weight:500;font-size:10.5px;letter-spacing:.18em;color:var(--gold);margin-top:7px}
+  .phase p{color:var(--muted);font-size:13.5px;line-height:1.65}
+  .phase.full{background:linear-gradient(160deg,rgba(232,180,74,.13),rgba(232,180,74,.03) 55%),var(--ink-2)}
+  .phase.full h3 small{color:var(--gold)}
+  @media(max-width:1080px){.phases{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.phases{grid-template-columns:1fr}}
+
+  /* ---------- results ---------- */
+  #results{background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .res-row{
+    display:grid;grid-template-columns:minmax(150px,.9fr) 1.4fr 1fr;gap:clamp(20px,4vw,60px);
+    padding:44px 0;border-bottom:1px solid var(--line);align-items:center;
+  }
+  .res-row:last-child{border-bottom:none}
+  .res-num{
+    font-stretch:114%;font-weight:800;font-size:clamp(48px,6vw,84px);line-height:1;
+    color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  }
+  .res-num sub{font-size:.32em;font-weight:600;color:var(--bone-dim);vertical-align:baseline;letter-spacing:.06em}
+  .res-what{font-stretch:106%;font-weight:700;font-size:clamp(17px,1.8vw,22px);text-transform:uppercase;line-height:1.25;letter-spacing:.01em}
+  .res-who{font-family:'Spline Sans Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);line-height:2}
+  .res-note{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);margin-top:34px;text-transform:uppercase}
+  @media(max-width:820px){.res-row{grid-template-columns:1fr;gap:12px;padding:34px 0}}
+
+  /* ---------- cta ---------- */
+  #contact{background:var(--ink);text-align:center;overflow:hidden;position:relative}
+  .cta-moon{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(72vw,680px);aspect-ratio:1;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 42% 38%, rgba(201,212,232,.16), rgba(232,180,74,.10) 42%, transparent 68%);
+    filter:blur(2px);
+  }
+  .cta-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:30px}
+  .cta-inner .eyebrow::before{display:none}
+  .cta-inner .eyebrow{justify-content:center}
+  .cta-inner h2{font-size:clamp(44px,7vw,104px)}
+  .cta-inner .lede{margin:0 auto;text-align:center;max-width:48ch}
+  .cta-mail{
+    font-family:'Spline Sans Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--bone-dim);border-bottom:1px solid var(--line-strong);padding-bottom:4px;transition:color .25s,border-color .25s;
+  }
+  .cta-mail:hover{color:var(--gold);border-color:var(--gold)}
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--line);background:var(--ink);
+    padding:44px var(--pad);
+  }
+  .foot{
+    max-width:var(--max);margin:0 auto;
+    display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;
+  }
+  .foot .mono, .foot a{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .foot a{transition:color .25s}
+  .foot a:hover{color:var(--gold)}
+  .foot-links{display:flex;gap:26px}
+  .tagline{color:var(--bone-dim)}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.6,.2,1),transform .8s cubic-bezier(.2,.6,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.32s}
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+
+
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<nav id="nav" aria-label="Main">
+  <a class="wordmark" href="#top"><span class="moon-dot" aria-hidden="true"></span>Werewolf&nbsp;Media</a>
+  <div class="nav-links">
+    <a href="#shift">The Shift</a>
+    <a href="#services">Services</a>
+    <a href="#hunt">The Hunt</a>
+    <a href="#results">Results</a>
+    <a class="btn" href="#contact">Start the hunt</a>
+  </div>
+</nav>
+
+<header id="top">
+  <video class="hero-video" poster="poster.jpg" src="hero.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="eyebrow reveal in">AI Visibility Agency — Miami</p>
+    <h1 class="display reveal in d1">When AI answers, it says <span class="serif-it">your name.</span></h1>
+    <p class="hero-sub reveal in d2">Your customers stopped searching and started asking. <strong>Werewolf Media</strong> makes your brand the one ChatGPT, Claude, Perplexity, and Gemini recommend — retrieved, cited, and named in the answers that decide who wins.</p>
+    <div class="hero-ctas reveal in d3">
+      <a class="btn solid" href="#contact">Book a visibility audit</a>
+      <a class="btn ghost" href="#hunt">See how we hunt</a>
+    </div>
+  </div>
+  <div class="slate" aria-hidden="true">
+    <span class="rec"><i></i>REC · 00:00:10:00</span>
+    <span>Brickell Ave — 07:42 AM</span>
+    <span>Every head turns.</span>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"></div>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <span>ChatGPT</span><span>Perplexity</span><span>Google AI Overviews</span><span>Claude</span><span>Gemini</span><span>Copilot</span><span>Grok</span><span>Meta AI</span><span>DeepSeek</span><span>Mistral</span>
+  </div>
+</div>
+
+<section id="shift">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">The Shift</p>
+      <h2 class="display">Search didn't die.<br>It <span class="serif-it">moved.</span></h2>
+    </div>
+    <div class="shift-grid">
+      <p class="shift-statement reveal">The answer box ate the search results. If the model doesn't know you, doesn't trust you, doesn't cite you — you're not on page two. <em>You're nowhere.</em></p>
+      <div class="shift-copy reveal d1">
+        <p>Buying decisions that used to begin with ten blue links now begin — and end — inside a single AI-generated answer. No clicks. No second chances. One shortlist, written by a machine.</p>
+        <p><strong>AI visibility is the discipline of getting on that shortlist.</strong> It's part search, part PR, part knowledge engineering — and it rewards brands that move before their category hardens into the training data.</p>
+        <p>We built Werewolf Media for exactly this moment.</p>
+      </div>
+    </div>
+    <div class="rules">
+      <div class="rule reveal"><span class="k">New Rule — I</span><h3>The answer is the interface</h3><p>Your next customer may never see your website. They'll meet a model's three-sentence summary of you. We make sure it's the right three sentences.</p></div>
+      <div class="rule reveal d1"><span class="k">New Rule — II</span><h3>Citations are the new rankings</h3><p>Models recommend what they can verify. Authoritative mentions, reviews, and structured sources are the backlinks of the AI era.</p></div>
+      <div class="rule reveal d2"><span class="k">New Rule — III</span><h3>Entities beat keywords</h3><p>LLMs think in entities, not keyword strings. A brand that machines recognize as a distinct, trusted thing gets named. One they can't resolve gets skipped.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Services</p>
+      <h2 class="display">Built to be <span class="serif-it">found.</span></h2>
+      <p class="lede">One retainer, one goal: when the machines answer the questions your buyers ask, they answer with you.</p>
+    </div>
+    <div class="svc-list">
+      <a class="svc reveal" href="#contact"><span class="idx">S/01</span><h3>AI Visibility Audit</h3><p>Where you show up today across ChatGPT, Perplexity, Gemini, and AI Overviews — prompt by prompt — and exactly where your competitors are eating your share of the answer.</p><span class="arr">→</span></a>
+      <a class="svc reveal" href="#contact"><span class="idx">S/02</span><h3>Generative Engine Optimization</h3><p>Content architecture, schema, and retrieval-ready structure so models can find you, quote you, and cite you. GEO is SEO's apex successor — we practice it natively.</p><span class="arr">→</span></a>
+      <a class="svc reveal" href="#contact"><span class="idx">S/03</span><h3>Entity &amp; Knowledge Graph</h3><p>We make your brand a fact machines agree on: consistent structured data, authoritative profiles, and sources of truth wired together across the open web.</p><span class="arr">→</span></a>
+      <a class="svc reveal" href="#contact"><span class="idx">S/04</span><h3>Authority &amp; Digital PR</h3><p>Earned coverage, expert commentary, and third-party proof in the publications LLMs actually trust — the citations that turn a mention into a recommendation.</p><span class="arr">→</span></a>
+      <a class="svc reveal" href="#contact"><span class="idx">S/05</span><h3>Answer-Engineered Content</h3><p>Pages written to be quoted verbatim by machines and loved by humans — comparison-ready, extractable, and impossible to summarize without saying your name.</p><span class="arr">→</span></a>
+      <a class="svc reveal" href="#contact"><span class="idx">S/06</span><h3>AI Share-of-Voice Monitoring</h3><p>Monthly tracking across the prompts that drive your pipeline. Watch your name take over the answer — and get an alert the moment a rival moves in.</p><span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="hunt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">The Hunt</p>
+      <h2 class="display">From invisible<br>to <span class="serif-it">unmissable.</span></h2>
+      <p class="lede">Visibility compounds in phases. We run every engagement on a lunar cycle — a five-phase operating cadence from total darkness to full moon.</p>
+    </div>
+    <div class="phases">
+      <div class="phase reveal">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#E8B44A" stroke-width="1.5" opacity=".7"/></svg>
+        <span class="p-num">Phase 01</span><h3>New Moon<small>Recon</small></h3>
+        <p>Map the prompt landscape. Baseline your visibility, your competitors', and the gap. You can't raise what you can't see.</p>
+      </div>
+      <div class="phase reveal d1">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="m1"><rect width="64" height="64" fill="#fff"/><circle cx="24" cy="32" r="22" fill="#000"/></mask></defs><circle cx="32" cy="32" r="22" fill="#E8B44A" mask="url(#m1)"/><circle cx="32" cy="32" r="22" fill="none" stroke="#E8B44A" stroke-width="1" opacity=".35"/></svg>
+        <span class="p-num">Phase 02</span><h3>Waxing Crescent<small>Foundations</small></h3>
+        <p>Fix the substrate — entities, schema, structured sources of truth. Make your brand machine-legible before you make it loud.</p>
+      </div>
+      <div class="phase reveal d2">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="m2"><rect x="32" y="0" width="32" height="64"/></clipPath></defs><circle cx="32" cy="32" r="22" fill="#E8B44A" clip-path="url(#m2)"/><circle cx="32" cy="32" r="22" fill="none" stroke="#E8B44A" stroke-width="1" opacity=".35"/></svg>
+        <span class="p-num">Phase 03</span><h3>First Quarter<small>Authority</small></h3>
+        <p>Digital PR, expert signals, third-party citations. We build the proof layer models check before they recommend anyone.</p>
+      </div>
+      <div class="phase reveal d3">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="m3"><rect width="64" height="64" fill="#fff"/><circle cx="16" cy="32" r="24" fill="#000"/></mask></defs><circle cx="32" cy="32" r="22" fill="#E8B44A" mask="url(#m3)"/><circle cx="32" cy="32" r="22" fill="none" stroke="#E8B44A" stroke-width="1" opacity=".35"/></svg>
+        <span class="p-num">Phase 04</span><h3>Waxing Gibbous<small>Amplification</small></h3>
+        <p>Answer-engineered content, comparison placements, community signal. Your surface area in the training-and-retrieval layer expands.</p>
+      </div>
+      <div class="phase full reveal d4">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#E8B44A"/><circle cx="32" cy="32" r="27" fill="none" stroke="#E8B44A" stroke-width="1" opacity=".3"/></svg>
+        <span class="p-num">Phase 05</span><h3>Full Moon<small>Unmissable</small></h3>
+        <p>You're the name in the answer. We monitor, defend, and expand into adjacent prompts — and the cycle begins again, bigger.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Results</p>
+      <h2 class="display">The proof is in the <span class="serif-it">answer.</span></h2>
+    </div>
+    <div class="res-row reveal">
+      <div class="res-num" data-count="38" data-suffix="%">0%</div>
+      <div class="res-what">Share of AI answers across 120 buying-intent prompts — up from 3% at kickoff</div>
+      <div class="res-who">B2B Fintech SaaS<br>5-month engagement</div>
+    </div>
+    <div class="res-row reveal">
+      <div class="res-num" data-count="212" data-suffix="%">0%</div>
+      <div class="res-what">Growth in assistant-referred revenue after answer-engineering the catalog</div>
+      <div class="res-who">DTC Skincare Brand<br>2 lunar cycles</div>
+    </div>
+    <div class="res-row reveal">
+      <div class="res-num" data-count="9" data-suffix="/10">0/10</div>
+      <div class="res-what">Top category prompts where the client is now first brand mentioned — from zero</div>
+      <div class="res-who">Enterprise Logistics<br>7-month engagement</div>
+    </div>
+    <p class="res-note reveal">Selected engagements. Full case studies shared under NDA on your audit call.</p>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="cta-moon" aria-hidden="true"></div>
+  <div class="cta-inner">
+    <p class="eyebrow reveal">The moon is full</p>
+    <h2 class="display reveal d1">Time to <span class="serif-it">hunt.</span></h2>
+    <p class="lede reveal d2">A 30-minute audit call. We'll show you — live — what the machines say when your customers ask, and exactly how we'd change it.</p>
+    <div class="hero-ctas reveal d3" style="justify-content:center">
+      <a class="btn solid" href="mailto:hello@werewolf.media?subject=Visibility%20Audit">Book a visibility audit</a>
+    </div>
+    <a class="cta-mail reveal d4" href="mailto:hello@werewolf.media">hello@werewolf.media</a>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <a class="wordmark" href="#top" style="font-size:13px"><span class="moon-dot" style="width:11px;height:11px" aria-hidden="true"></span>Werewolf&nbsp;Media</a>
+    <span class="mono tagline">Seen by humans. Cited by machines.</span>
+    <div class="foot-links">
+      <a href="#" aria-label="X">X</a>
+      <a href="#" aria-label="LinkedIn">LinkedIn</a>
+      <a href="#" aria-label="Instagram">Instagram</a>
+    </div>
+    <span class="mono">© <span id="yr">2026</span> Werewolf Media · Miami, FL</span>
+  </div>
+</footer>
+
+<script>
+  // nav state
+  var nav=document.getElementById('nav');
+  addEventListener('scroll',function(){nav.classList.toggle('scrolled',scrollY>40)},{passive:true});
+
+  // duplicate ticker for seamless loop
+  var t=document.getElementById('tickerTrack');
+  t.innerHTML+=t.innerHTML;
+
+  // reveals
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+  },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.reveal:not(.in)').forEach(function(el){io.observe(el)});
+
+  // count-up numbers
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cio=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      cio.unobserve(e.target);
+      var el=e.target,end=+el.dataset.count,suf=el.dataset.suffix||'';
+      if(reduce){el.textContent=end+suf;return}
+      var t0=null;
+      function step(ts){
+        if(!t0)t0=ts;
+        var p=Math.min((ts-t0)/1400,1);p=1-Math.pow(1-p,3);
+        el.textContent=Math.round(end*p)+suf;
+        if(p<1)requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  },{threshold:.5});
+  document.querySelectorAll('.res-num').forEach(function(el){cio.observe(el)});
+
+  document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+
+</body>
+</html>
